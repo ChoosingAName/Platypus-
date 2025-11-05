@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>2D Movement with Gravity</title>
+  <style>
+    canvas {
+      background: #eee;
+      display: block;
+      margin: 0 auto;
+      border: 2px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas" width="800" height="600"></canvas>
+
+  <script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    // --- Player properties ---
+    const player = {
+      x: 100,
+      y: 100,
+      width: 50,
+      height: 50,
+      color: "blue",
+      velX: 0,
+      velY: 0,
+      speed: 5,
+      jumpStrength: 15,
+      onGround: false
+    };
+
+    // --- Physics ---
+    const gravity = 0.8;
+    const floorY = canvas.height - 50;
+
+    // --- Input ---
+    const keys = {};
+
+    window.addEventListener("keydown", e => keys[e.code] = true);
+    window.addEventListener("keyup", e => keys[e.code] = false);
+
+    function update() {
+      // Left/right movement
+      if (keys["ArrowLeft"] || keys["KeyA"]) {
+        player.velX = -player.speed;
+      } else if (keys["ArrowRight"] || keys["KeyD"]) {
+        player.velX = player.speed;
+      } else {
+        player.velX = 0;
+      }
+
+      // Jump
+      if ((keys["ArrowUp"] || keys["Space"] || keys["KeyW"]) && player.onGround) {
+        player.velY = -player.jumpStrength;
+        player.onGround = false;
+      }
+
+      // Apply gravity
+      player.velY += gravity;
+      player.y += player.velY;
+      player.x += player.velX;
+
+      // Floor collision
+      if (player.y + player.height >= floorY) {
+        player.y = floorY - player.height;
+        player.velY = 0;
+        player.onGround = true;
+      }
+
+      // Prevent leaving canvas horizontally
+      if (player.x < 0) player.x = 0;
+      if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Draw floor
+      ctx.fillStyle = "green";
+      ctx.fillRect(0, floorY, canvas.width, 50);
+
+      // Draw player
+      ctx.fillStyle = player.color;
+      ctx.fillRect(player.x, player.y, player.width, player.height);
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    gameLoop();
+  </script>
+</body>
+</html>
